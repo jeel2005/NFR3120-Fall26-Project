@@ -1,19 +1,54 @@
-<%# SOURCE: The head section, app.css link and page links (Home, etc.) are based on the WebProject template (views/index.ejs). %>
+<%# SOURCE: The head section, the app.css link and the page links (Home, etc.) are based on the WebProject template (views/index.ejs) and CRUD_Part-1 (views/partials/header.ejs and main_nav.ejs). The EJS output tags (title) come from CRUD_Part-1. The Bootstrap 5 and Font Awesome links, the navbar markup and the if / else for the Login and Logout links are made for this project. %>
 <!DOCTYPE html>
 <html>
   <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><%= title %> - <%= site.name %></title>
+    <!-- Third-party styles: Bootstrap 5 (getbootstrap.com) and Font Awesome Free (fontawesome.com),
+         both installed with npm. Our own CSS (app.css) loads last so it can change Bootstrap's styles. -->
+    <link rel="stylesheet" href="/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="/@fortawesome/fontawesome-free/css/all.min.css" />
     <link rel="stylesheet" href="/Content/app.css" />
+    <%# Bootstrap bundle (includes Popper) for the mobile menu button. %>
+    <script src="/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
   </head>
-  <body>
-    <header>
-      <img src="/Content/logo.svg" width="50" height="50" alt="<%= site.name %> logo">
-      <strong><%= site.name %></strong> (Team: <%= site.team %>)
-    </header>
-    <nav>
-      <a href="/home">Home</a> |
-      <a href="/home#menu">Menu</a> |
-      <a href="/home#orders">Active Orders</a> |
-      <a href="/orders/new">New Order</a>
+  <body class="d-flex flex-column min-vh-100">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-brand">
+      <div class="container">
+        <a class="navbar-brand d-flex align-items-center" href="/home">
+          <img src="/Content/logo.svg" width="40" height="40" alt="<%= site.name %> logo" class="me-2">
+          <span><%= site.name %></span>
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+          <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+            <li class="nav-item">
+              <a class="nav-link <%= title == 'Home' ? 'active' : '' %>" href="/home"><i class="fa-solid fa-house"></i> Home</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link" href="/home#menu"><i class="fa-solid fa-mug-hot"></i> Menu</a>
+            </li>
+            <li class="nav-item">
+              <a class="nav-link <%= title == 'New Order' ? 'active' : '' %>" href="/orders/new"><i class="fa-solid fa-plus"></i> New Order</a>
+            </li>
+            <% if (currentUser) { %>
+              <li class="nav-item">
+                <a class="nav-link" href="/home#orders"><i class="fa-solid fa-list-check"></i> Active Orders</a>
+              </li>
+              <li class="nav-item">
+                <a class="nav-link" href="/logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+              </li>
+            <% } else { %>
+              <li class="nav-item">
+                <a class="nav-link <%= title == 'Login' ? 'active' : '' %>" href="/login"><i class="fa-solid fa-right-to-bracket"></i> Login</a>
+              </li>
+            <% } %>
+          </ul>
+        </div>
+      </div>
     </nav>
-    <hr>
+    <main class="flex-grow-1">

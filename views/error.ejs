@@ -1,3 +1,11 @@
-<h1><%= message %></h1>
-<h2><%= error.status %></h2>
-<pre><%= error.stack %></pre>
+<%# SOURCE: The message, status and stack output come from the WebProject template (views/error.ejs). The shared header and footer and the Bootstrap layout are made for this project. %>
+<%- include('partials/header') %>
+
+<div class="container my-4">
+  <h1><%= message %></h1>
+  <h2><%= error.status %></h2>
+  <pre><%= error.stack %></pre>
+  <a href="/home" class="btn btn-brand">Back to Home</a>
+</div>
+
+<%- include('partials/footer') %>

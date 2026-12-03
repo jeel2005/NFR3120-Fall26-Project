@@ -1,74 +1,92 @@
-<%# SOURCE: The EJS output tags come from the WebProject template (views/index.ejs). forEach() is from Chapter 10, and arrow functions are from Demo/fat-arrow.js. %>
+<%# SOURCE: The EJS output tags come from the WebProject template (views/index.ejs). forEach() is from Chapter 10, and arrow functions are from Demo/fat-arrow.js. The Bootstrap layout (hero, cards, table) is made for this project. %>
 <%- include('partials/header') %>
 
-<h1>Welcome to <%= site.name %></h1>
-<p>Fresh coffee, food and good company. Browse our menu and order online.</p>
+<%# Splash section with the hero button that opens the New Order form %>
+<section class="hero text-center">
+  <div class="container">
+    <img src="/Content/logo.svg" width="120" height="120" alt="<%= site.name %> logo" class="mb-3">
+    <h1 class="display-4 fw-bold">Welcome to <%= site.name %></h1>
+    <p class="lead mb-4">Fresh coffee, food and good company. Browse our menu and order online.</p>
+    <a class="btn btn-brand btn-lg" href="/orders/new"><i class="fa-solid fa-mug-hot"></i> Place a New Order</a>
+    <a class="btn btn-outline-brand btn-lg" href="#menu">See the Menu</a>
+  </div>
+</section>
 
-<%# Hero button: opens the New Order form %>
-<form action="/orders/new" method="get">
-  <button type="submit">Place a New Order</button>
-</form>
+<div class="container">
 
-<% if (placed) { %>
-  <p class="success">Order #<%= placed %> was placed successfully!</p>
-<% } %>
+  <% if (placed) { %>
+    <div class="alert alert-success mt-4"><i class="fa-solid fa-circle-check"></i> Your order was placed successfully! Thank you.</div>
+  <% } %>
 
-<h2 id="menu">Menu</h2>
-<table>
-  <thead>
-    <tr><th>Item</th><th>Category</th><th>Description</th><th>Price</th></tr>
-  </thead>
-  <tbody>
+  <h2 id="menu" class="section-title">Menu</h2>
+  <div class="row g-4">
     <% menu.forEach(m => { %>
-      <tr>
-        <td><%= m.name %></td>
-        <td><%= m.category %></td>
-        <td><%= m.description %></td>
-        <td>$<%= m.price.toFixed(2) %></td>
-      </tr>
+      <div class="col-sm-6 col-lg-4">
+        <div class="card menu-card h-100">
+          <div class="card-body">
+            <span class="badge badge-category mb-2"><%= m.category %></span>
+            <h3 class="h5 card-title"><%= m.name %></h3>
+            <p class="card-text text-muted"><%= m.description %></p>
+          </div>
+          <div class="card-footer price">$<%= m.price.toFixed(2) %></div>
+        </div>
+      </div>
     <% }); %>
-  </tbody>
-</table>
+  </div>
 
-<h2 id="orders">Active Orders</h2>
-<% if (orders.length == 0) { %>
-  <p>No active orders right now. Click "Place a New Order" to create one.</p>
-<% } else { %>
-  <table>
-    <thead>
-      <tr>
-        <th>#</th><th>Customer</th><th>Items</th><th>Notes</th>
-        <th>Total</th><th>Placed</th><th>Status</th><th>Action</th>
-      </tr>
-    </thead>
-    <tbody>
-      <% orders.forEach(o => { %>
-        <tr>
-          <td><%= o.id %></td>
-          <td><%= o.customer %></td>
-          <td>
-            <% o.items.forEach(i => { %>
-              <%= i.qty %> x <%= i.name %><br>
-            <% }); %>
-          </td>
-          <td><%= o.notes || '-' %></td>
-          <td>$<%= o.total.toFixed(2) %></td>
-          <td><%= o.placed.toLocaleString('en-CA') %></td>
-          <td><%= o.status %></td>
-          <td>
-            <form method="post" action="/orders/<%= o.id %>/status">
-              <input type="hidden" name="status" value="<%= nextStatus(o.status) %>">
-              <button type="submit">Mark <%= nextStatus(o.status) %></button>
-            </form>
-            <form method="post" action="/orders/<%= o.id %>/status">
-              <input type="hidden" name="status" value="Cancelled">
-              <button type="submit">Cancel</button>
-            </form>
-          </td>
-        </tr>
-      <% }); %>
-    </tbody>
-  </table>
-<% } %>
+  <h2 id="orders" class="section-title">Active Orders</h2>
+  <% if (!currentUser) { %>
+    <div class="card">
+      <div class="card-body text-center">
+        <p class="mb-3">Cafe staff can log in to see and manage orders.</p>
+        <a class="btn btn-brand" href="/login">Login</a>
+      </div>
+    </div>
+  <% } else if (orders.length == 0) { %>
+    <p>No active orders right now. Logged in as <strong><%= currentUser %></strong>.</p>
+  <% } else { %>
+    <p class="text-muted">Logged in as <strong><%= currentUser %></strong>.</p>
+    <div class="table-responsive">
+      <table class="table table-hover align-middle orders-table">
+        <thead>
+          <tr>
+            <th>#</th><th>Customer</th><th>Items</th><th>Notes</th>
+            <th>Total</th><th>Placed</th><th>Status</th><th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% orders.forEach(o => { %>
+            <tr>
+              <td><%= String(o._id).slice(-5) %></td>
+              <td><%= o.customer %></td>
+              <td>
+                <% o.items.forEach(i => { %>
+                  <%= i.qty %> x <%= i.name %><br>
+                <% }); %>
+              </td>
+              <td><%= o.notes || '-' %></td>
+              <td>$<%= o.total.toFixed(2) %></td>
+              <td><%= o.placed.toLocaleString('en-CA') %></td>
+              <td><span class="badge <%= o.status == 'Pending' ? 'bg-secondary' : (o.status == 'Preparing' ? 'bg-warning text-dark' : 'bg-success') %>"><%= o.status %></span></td>
+              <td class="actions">
+                <form method="post" action="/orders/<%= o._id %>/status">
+                  <input type="hidden" name="status" value="<%= nextStatus(o.status) %>">
+                  <button type="submit" class="btn btn-sm btn-brand">Mark <%= nextStatus(o.status) %></button>
+                </form>
+                <a class="btn btn-sm btn-outline-brand" href="/orders/<%= o._id %>/edit">Edit</a>
+                <form method="post" action="/orders/<%= o._id %>/status">
+                  <input type="hidden" name="status" value="Cancelled">
+                  <button type="submit" class="btn btn-sm btn-outline-secondary">Cancel</button>
+                </form>
+                <a class="btn btn-sm btn-outline-danger" href="/orders/<%= o._id %>/delete">Delete</a>
+              </td>
+            </tr>
+          <% }); %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+
+</div>
 
 <%- include('partials/footer') %>
