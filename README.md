@@ -1,41 +1,46 @@
-# Bean There Cafe (Part 1)
+# Bean There Cafe
 
-**Team Members:**
+## Team Members
+
 - Fazal Naqvi – 100975935
 - Sharjeel Syed – 100917529
 - Sohrob Niazi – 100924971
 
-Bean There Cafe is an online coffee shop where customers can browse the menu, choose what they want, select quantities, add special requests, and place an order without waiting in line.
-
-The home page also works as a staff dashboard. Staff can view active orders in a table and update their status to Pending, Preparing, Ready, or Completed. They can also cancel orders.
+Bean There Cafe is an online coffee shop where customers can view the menu and place orders. Staff can log in to view, edit, and manage orders.
 
 ## Features
 
-- **Landing Page:** Shows the cafe name and our original team logo (`public/Content/logo.svg`).
-- **Create Order:** The "Place a New Order" button opens an order form where customers can select items, add special requests, view the total, and submit their order.
-- **Display Orders:** Shows the menu and active orders in tables, with buttons to update or cancel orders.
-- **Storage:** The menu and orders are kept in memory (`data/cafe.js`), so they reset when the server restarts.
+- Home page with the cafe logo and menu.
+- Customers can select items, change quantities, and add special requests.
+- Staff can register and log in.
+- Staff can update, cancel, and delete orders.
+- A confirmation page appears before deleting an order.
+- Only logged-in users can manage orders.
+- Orders and user accounts are stored in MongoDB Atlas.
 
-## Running the Project
+## Technologies Used
 
-Open the terminal and enter:
-
-```bash
-cd CafeApp
-npm install
-npm start
-```
-
-Then open [http://localhost:3000](http://localhost:3000) in your browser to view the website.
+- Node.js
+- Express
+- EJS
+- MongoDB Atlas
+- Bootstrap 5
+- Font Awesome
+- CSS and JavaScript
 
 ## Project Structure
 
-- `app.js`, `server.js` – Express app and server setup (express-generator layout from the WebProject template).
-- `routes/index.js` – Handles the home page, new order form, creating orders, and updating order status.
-- `data/cafe.js` – Holds the menu and orders in memory, with the functions to add orders and update their status.
-- `views/` – Contains the EJS templates (`index.ejs`, `new-order.ejs`, and `partials/`).
-- `public/` – Contains the CSS, client-side JavaScript, and cafe logo.
+- `app.js` and `server.js` – Application and server setup.
+- `config/` – Database connection.
+- `models/` – Order and user models.
+- `helpers/` – Password hashing and login checks.
+- `routes/` – Website routes.
+- `data/` – Cafe menu.
+- `views/` – Website pages.
+- `public/` – CSS, JavaScript, and logo.
 
 ## Credits
 
-AI was used to help come up with the cafe name, design the logo, and improve some of the code comments. It also helped with the README.
+Code references are included in the comments throughout the project.
+
+AI was used to help with code formatting, comments, the README, the cafe name, and logo design.
