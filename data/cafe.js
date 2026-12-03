@@ -1,15 +1,13 @@
-// Cafe data is stored in this file. It resets when the server restarts.
-// A database can be used later. The routes use the functions from this file.
+// Cafe menu data is stored in this file. Orders and users are saved in MongoDB (see models/).
 //
 // CODE REFERENCES:
 // - let / const, arrays and objects: Chapter 8
 // - arrow functions: Demo/fat-arrow.js and Javascript/js7.js
 // - filter(): Demo/filter.js and Chapter 10
 // - map(): Demo/map-1.js, map-2.js, map-3.js and Chapter 10
-// - find(): Demo/find.js and Chapter 10
 // - reduce(): Chapter 10
 // - module.exports: WebProject template (routes/index.js)
-// - cafe menu, orders and order status: Made for this project
+// - cafe menu and order status
 
 let menu = [
   { id: 1, name: 'Espresso',         category: 'Drink', description: 'Single shot of espresso',          price: 3.00 },
@@ -23,56 +21,21 @@ let menu = [
   { id: 9, name: 'Club Sandwich',    category: 'Food',  description: 'Turkey, bacon, lettuce, tomato',   price: 10.50 }
 ];
 
-let orders = [];
-let nextOrderId = 1;
-
 let getMenu = () => menu;
-
-// Orders that are not finished yet
-// (filter with an arrow function, like Demo/filter.js)
-let getActiveOrders = () =>
-  orders.filter(o => o.status !== 'Completed' && o.status !== 'Cancelled');
 
 // quantities looks like { 1: 2, 6: 1 }  (menu id -> quantity)
 // Names and prices always come from the menu, never from the browser.
-let addOrder = (customer, notes, quantities) =>
-{
-  // filter() picks the menu items that were ordered, map() turns them into order lines
-  // (like Demo/filter.js and Demo/map-1.js)
-  let items = menu
+// filter() picks the menu items that were ordered, map() turns them into order lines
+// (like Demo/filter.js and Demo/map-1.js)
+let buildItems = (quantities) =>
+  menu
     .filter(m => quantities[m.id] > 0)
-    .map(m => ({ id: m.id, name: m.name, price: m.price, qty: quantities[m.id] }));
+    .map(m => ({ itemId: m.id, name: m.name, price: m.price, qty: quantities[m.id] }));
 
-  // reduce() adds up all the line prices (Chapter 10)
-  let total = items.reduce((sum, i) => sum + i.price * i.qty, 0);
-
-  let order = {
-    id: nextOrderId++,
-    customer: customer,
-    notes: notes,
-    items: items,
-    total: total,
-    placed: new Date(),
-    status: 'Pending'
-  };
-  orders.push(order);
-  return order;
-};
+// reduce() adds up all the line prices (Chapter 10)
+let totalOf = (items) => items.reduce((sum, i) => sum + i.price * i.qty, 0);
 
 let allowedStatuses = ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
-
-let updateStatus = (id, status) =>
-{
-  // find() returns the first match, or undefined (like Demo/find.js)
-  let order = orders.find(o => o.id === id);
-  let validStatus = allowedStatuses.find(s => s === status);
-  if (!order || !validStatus)
-  {
-    return null;
-  }
-  order.status = status;
-  return order;
-};
 
 // The next step in an order's life: Pending -> Preparing -> Ready -> Completed
 let nextStatus = (status) =>
@@ -82,4 +45,4 @@ let nextStatus = (status) =>
   return 'Completed';
 };
 
-module.exports = { getMenu, getActiveOrders, addOrder, updateStatus, nextStatus };
+module.exports = { getMenu, buildItems, totalOf, allowedStatuses, nextStatus };

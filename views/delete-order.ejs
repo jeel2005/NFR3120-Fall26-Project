@@ -1,0 +1,33 @@
+<%# SOURCE: The EJS output tags and forEach() come from the WebProject template and Chapter 10. The "Are you sure?" confirmation page and its Bootstrap layout are made for this project. %>
+<%- include('partials/header') %>
+
+<div class="container my-4">
+  <div class="row">
+    <div class="col-md-8 col-lg-6 mx-auto">
+
+      <h1>Delete Order</h1>
+
+      <div class="alert alert-warning">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Are you sure you want to delete the order for <strong><%= order.customer %></strong>? This cannot be undone.
+      </div>
+
+      <div class="card mb-3">
+        <div class="card-body">
+          <% order.items.forEach(i => { %>
+            <%= i.qty %> x <%= i.name %><br>
+          <% }); %>
+          <p class="mt-2 mb-0"><strong>Total: $<%= order.total.toFixed(2) %></strong></p>
+        </div>
+      </div>
+
+      <form method="post" action="/orders/<%= order._id %>/delete">
+        <button type="submit" class="btn btn-danger">Yes, delete it</button>
+        <a href="/#orders" class="btn btn-outline-secondary">No, go back</a>
+      </form>
+
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
