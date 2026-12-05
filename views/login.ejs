@@ -1,0 +1,43 @@
+<%# SOURCE: The form and input tags use basic HTML from Chapter 9. forEach() is from Chapter 10 and the EJS tags are from the WebProject template. The Login page layout is made for this project. %>
+<%- include('partials/header') %>
+
+<div class="container my-5">
+  <div class="row">
+    <div class="col-md-8 col-lg-5 mx-auto">
+      <div class="card">
+        <div class="card-body p-4">
+          <h1 class="h3 mb-3">Login</h1>
+
+          <% if (required) { %>
+            <div class="alert alert-warning">Please log in to manage orders.</div>
+          <% } %>
+          <% if (registered) { %>
+            <div class="alert alert-success">Your account was created. Please log in.</div>
+          <% } %>
+          <% if (loggedOut) { %>
+            <div class="alert alert-info">You have been logged out.</div>
+          <% } %>
+          <% errors.forEach(e => { %>
+            <div class="alert alert-danger"><%= e %></div>
+          <% }); %>
+
+          <form method="post" action="/login">
+            <div class="mb-3">
+              <label for="username" class="form-label">Username</label>
+              <input type="text" class="form-control" id="username" name="username" value="<%= username %>" required>
+            </div>
+            <div class="mb-3">
+              <label for="password" class="form-label">Password</label>
+              <input type="password" class="form-control" id="password" name="password" required>
+            </div>
+            <button type="submit" class="btn btn-brand w-100">Login</button>
+          </form>
+
+          <p class="mt-3 mb-0 text-center">New here? <a href="/register">Create an account</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('partials/footer') %>
